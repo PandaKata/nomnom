@@ -15,6 +15,7 @@
   <body>
     <main class="app-shell">
       <section class="screen active" id="welcome">
+        <button class="language-toggle" id="language-toggle" aria-label="Change language">DE</button>
         <div class="welcome-art" aria-hidden="true"><div class="welcome-logo">nom<span>♥</span>nom</div><div class="hero-recipe-card hero-card-curry"><div class="hero-card-photo"></div><small>35 MIN · FOR TWO</small><strong>Green<br>curry</strong></div><div class="hero-recipe-card hero-card-pasta"><div class="hero-card-photo"></div><small>25 MIN · FOR TWO</small><strong>Halloumi<br>tacos</strong></div><div class="hero-recipe-card hero-card-noodles"><div class="hero-card-photo"></div><small>20 MIN · FOR TWO</small><strong>Chili<br>noodles</strong></div><div class="hero-recipe-card hero-card-rice"><div class="hero-card-photo"></div><small>30 MIN · FOR TWO</small><strong>Sesame<br>rice bowl</strong></div></div>
         <div class="welcome-copy"><p class="eyebrow">DINNER, DECIDED</p><h1>Less “what<br>should we eat?”</h1><p>Find a recipe you’ll both love — one swipe at a time.</p></div>
         <button class="primary wide" id="start-new-session-home">Find dinner together <b>→</b></button>
@@ -57,9 +58,9 @@
         <div class="top-space small"></div>
         <p class="eyebrow">MAKE IT YOURS</p><h2>What sounds good<br>tonight?</h2>
         <p class="subcopy">These are gentle preferences, not hard rules.</p>
-        <div class="filter-group"><p>Time to cook</p><div class="chips" data-filter="time"><button class="chip selected">Any time</button><button class="chip">Under 30 min</button><button class="chip">30–45 min</button></div></div>
+        <div class="filter-group"><p>Time to cook</p><div class="chips" data-filter="time"><button class="chip selected" data-value="any">Any time</button><button class="chip" data-value="under30">Under 30 min</button><button class="chip" data-value="30to45">30–45 min</button></div></div>
         <div class="partner-mood-note" id="partner-mood-note" hidden><span>♥</span><div><strong>Your partner’s pick</strong><small>They’re in the mood for <b id="partner-mood-value"></b>.</small></div></div>
-        <div class="filter-group"><p>Your mood</p><div class="chips" data-filter="dish"><button class="chip selected">Anything</button><button class="chip">Pasta</button><button class="chip">Noodles</button><button class="chip">Rice dishes</button><button class="chip">Curry</button><button class="chip">Tacos</button></div></div>
+        <div class="filter-group"><p>Your mood</p><div class="chips" data-filter="dish"><button class="chip selected" data-value="Anything">Anything</button><button class="chip" data-value="Pasta">Pasta</button><button class="chip" data-value="Noodles">Noodles</button><button class="chip" data-value="Rice dishes">Rice dishes</button><button class="chip" data-value="Curry">Curry</button><button class="chip" data-value="Tacos">Tacos</button></div></div>
         <div class="filter-group"><p>Good to know</p><div class="chips" data-filter="diet"><button class="chip selected">Vegetarian</button><button class="chip">Gluten warning</button><button class="chip">Lactose warning</button><button class="chip">Nut warning</button></div></div>
         <div class="filter-group"><p>Already at home <span>optional</span></p><button class="ingredient-input" id="ingredients">+ Add ingredients</button></div>
         <button class="primary wide bottom-button" id="start-swiping">Start swiping <b>→</b></button>
@@ -99,6 +100,7 @@
         <p class="eyebrow">SAVED DINNERS</p><h2>Cook these<br>again.</h2>
         <p class="subcopy">Your choices are saved on this device.</p>
         <div class="match-list saved-list" id="saved-list"></div>
+        <a class="text-button importer-link" href="recipe-manager.html">Import a recipe <b>→</b></a>
       </section>
 
       <section class="screen" id="results">
