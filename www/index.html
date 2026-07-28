@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fbf8f2" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/nomnom-icon.svg" type="image/svg+xml" />
+    <title>NomNom — find dinner together</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="screen active" id="welcome">
+        <div class="welcome-art" aria-hidden="true"><div class="welcome-logo">nom<span>♥</span>nom</div><div class="hero-recipe-card hero-card-curry"><div class="hero-card-photo"></div><small>35 MIN · FOR TWO</small><strong>Green<br>curry</strong></div><div class="hero-recipe-card hero-card-pasta"><div class="hero-card-photo"></div><small>25 MIN · FOR TWO</small><strong>Halloumi<br>tacos</strong></div><div class="hero-recipe-card hero-card-noodles"><div class="hero-card-photo"></div><small>20 MIN · FOR TWO</small><strong>Chili<br>noodles</strong></div><div class="hero-recipe-card hero-card-rice"><div class="hero-card-photo"></div><small>30 MIN · FOR TWO</small><strong>Sesame<br>rice bowl</strong></div></div>
+        <div class="welcome-copy"><p class="eyebrow">DINNER, DECIDED</p><h1>Less “what<br>should we eat?”</h1><p>Find a recipe you’ll both love — one swipe at a time.</p></div>
+        <button class="primary wide" data-go="connect">Find dinner together <b>→</b></button>
+        <button class="text-button" id="resume-session" hidden>Continue your dinner session</button>
+        <button class="text-button" id="open-saved">Saved dinners</button>
+      </section>
+
+      <section class="screen" id="connect">
+        <button class="back" data-go="welcome">←</button>
+        <div class="top-space"></div>
+        <p class="eyebrow">COOKING FOR TWO</p><h2>Bring your person<br>to the table.</h2>
+        <p class="subcopy">Start a dinner session and invite them in. You can both swipe whenever you’re ready.</p>
+        <div class="session-card"><div class="avatar-stack"><span>•</span><span class="empty">+</span></div><div><strong>Your dinner session</strong><small>Invite someone to start choosing</small></div></div>
+        <button class="primary wide" id="invite">Create invite link <b>↗</b></button>
+      </section>
+
+      <section class="screen" id="invite-screen">
+        <button class="back" data-go="connect">←</button>
+        <div class="top-space"></div>
+        <p class="eyebrow">YOUR INVITE IS READY</p><h2>Send it over.</h2>
+        <p class="subcopy">Your person can join with this link. No account needed.</p>
+        <div class="invite-code"><span>nomnom.app/join/</span><strong id="invite-code">NOM-0000</strong></div>
+        <button class="primary wide" id="copy-invite">Copy invite link <b>⧉</b></button>
+        <button class="secondary wide" id="continue-to-preferences">Continue</button>
+      </section>
+
+      <section class="screen" id="filters">
+        <button class="back" data-go="connect">←</button>
+        <div class="top-space small"></div>
+        <p class="eyebrow">MAKE IT YOURS</p><h2>What sounds good<br>tonight?</h2>
+        <p class="subcopy">These are gentle preferences, not hard rules.</p>
+        <div class="filter-group"><p>Time to cook</p><div class="chips" data-filter="time"><button class="chip selected">Any time</button><button class="chip">Under 30 min</button><button class="chip">30–45 min</button></div></div>
+        <div class="filter-group"><p>Your mood</p><div class="chips" data-filter="dish"><button class="chip selected">Anything</button><button class="chip">Pasta</button><button class="chip">Noodles</button><button class="chip">Rice dishes</button><button class="chip">Curry</button><button class="chip">Tacos</button></div></div>
+        <div class="filter-group"><p>Good to know</p><div class="chips" data-filter="diet"><button class="chip selected">Vegetarian</button><button class="chip">Gluten warning</button><button class="chip">Lactose warning</button><button class="chip">Nut warning</button></div></div>
+        <div class="filter-group"><p>Already at home <span>optional</span></p><button class="ingredient-input" id="ingredients">+ Add ingredients</button></div>
+        <button class="primary wide bottom-button" id="start-swiping">Start swiping <b>→</b></button>
+      </section>
+
+      <section class="screen swipe-screen" id="swipe">
+        <header><button class="logo" data-go="welcome">nom<span class="logo-dot">♥</span>nom</button><div class="header-actions"><button class="filter-button" id="share-session">↗ <span>Invite</span></button><button class="filter-button" data-go="filters">☷ <span>Filters</span></button></div></header>
+        <div class="session-status"><span class="online-dot"></span><strong>You &amp; your partner are choosing</strong><small id="match-count">0 of 3 matches</small></div>
+        <div class="card-stack">
+          <article class="recipe-card" id="recipe-card">
+            <div class="recipe-image" id="recipe-image"><span class="recipe-emoji" id="recipe-emoji"></span><span class="time-badge" id="recipe-time"></span><span class="like-stamp">LIKE</span><span class="nope-stamp">NOPE</span></div>
+            <div class="recipe-info"><div class="recipe-meta"><span id="recipe-type"></span><span>FOR 2</span></div><h2 id="recipe-name"></h2><p id="recipe-description"></p><div class="warning-row" id="warning-row"></div></div>
+          </article>
+        </div>
+        <div class="swipe-actions"><button class="round-button no" id="nope" aria-label="Pass">×</button><button class="round-button yes" id="like" aria-label="Like">♥</button></div>
+        <p class="gesture-hint">Swipe or tap a button</p>
+      </section>
+
+      <section class="screen match" id="match">
+        <div class="match-avatars"><span>•</span><b>♥</b><span>•</span></div>
+        <p class="eyebrow">IT’S A MATCH!</p><h2>You both want<br><em id="match-name"></em>.</h2>
+        <p class="subcopy">That’s <strong id="match-number">1</strong> of 3 dinner matches. Keep exploring or save this one for later.</p>
+        <div class="final-match-list" id="final-match-list" hidden></div>
+        <button class="primary wide" id="keep-swiping">Keep swiping <b>→</b></button>
+        <button class="text-button" id="view-match">View recipe</button>
+      </section>
+
+      <section class="screen" id="details-screen">
+        <button class="back" id="details-back">←</button>
+        <div class="detail-hero" id="detail-hero"></div>
+        <div class="detail-content"><p class="eyebrow" id="detail-type"></p><h2 id="detail-name"></h2><div class="servings"><span>Serves</span><button id="minus">−</button><strong id="serves">2</strong><button id="plus">+</button></div><h3>Ingredients</h3><ul id="ingredient-list"></ul><h3>Method</h3><ol id="method-list"></ol><button class="primary wide choose-recipe" id="choose-recipe">Choose for tonight <b>♥</b></button></div>
+      </section>
+
+      <section class="screen" id="saved">
+        <button class="back" data-go="welcome">←</button>
+        <div class="top-space small"></div>
+        <p class="eyebrow">SAVED DINNERS</p><h2>Cook these<br>again.</h2>
+        <p class="subcopy">Your choices are saved on this device.</p>
+        <div class="match-list saved-list" id="saved-list"></div>
+      </section>
+
+      <section class="screen" id="results">
+        <div class="results-top"><p class="eyebrow">DINNER IS DECIDED</p><h2>Your three<br>shared picks.</h2><p class="subcopy">You both liked these. Pick one, then get cooking.</p></div>
+        <div class="match-list" id="match-list"></div>
+        <button class="primary wide" id="broaden-pool" hidden>Broaden preferences <b>→</b></button>
+        <button class="secondary wide" id="results-action">Keep browsing</button>
+      </section>
+
+      <section class="screen complete" id="complete">
+        <div class="top-space small"></div>
+        <p class="eyebrow">DINNER IS DECIDED</p><h2>You’re making<br><em id="complete-name"></em>.</h2>
+        <p class="subcopy">This dinner session is complete. Your choice is saved for both of you.</p>
+        <button class="primary wide" id="complete-view-recipe">View recipe <b>→</b></button>
+        <button class="text-button" id="complete-saved">Saved dinners</button>
+        <button class="secondary wide" data-go="welcome">Back home</button>
+      </section>
+    </main>
+    <div class="ingredient-sheet" id="ingredient-sheet" aria-hidden="true"><div class="sheet-panel"><div class="sheet-handle"></div><div class="sheet-heading"><div><p class="eyebrow">IN YOUR KITCHEN</p><h3>Pick what you have.</h3></div><button id="close-ingredients">×</button></div><p>We’ll gently prioritise recipes that use these ingredients.</p><div class="ingredient-options" id="ingredient-options"></div><button class="primary wide" id="save-ingredients">Save ingredients</button></div></div>
+    <div class="toast" id="toast"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

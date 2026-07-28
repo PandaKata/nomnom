@@ -1,0 +1,16 @@
+{
+  "name": "NomNom — find dinner together",
+  "short_name": "NomNom",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f2",
+  "theme_color": "#d9ecee",
+  "icons": [
+    {
+      "src": "assets/nomnom-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

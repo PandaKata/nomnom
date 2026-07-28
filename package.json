@@ -1,0 +1,21 @@
+{
+  "name": "nomnom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Find dinner together.",
+  "scripts": {
+    "build": "node scripts/build-mobile.mjs",
+    "sync": "npm run build && npx cap sync",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "typescript": "^7.0.2"
+  }
+}
