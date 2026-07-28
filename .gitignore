@@ -1,0 +1,19 @@
+# Dependencies and generated web bundle
+node_modules/
+www/
+
+# Local secrets and operating-system files
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Native build artefacts
+android/.gradle/
+android/build/
+android/app/build/
+ios/DerivedData/
+ios/App/Pods/
+ios/App/build/
+*.xcuserstate
+
