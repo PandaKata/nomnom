@@ -1,0 +1,8 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="1024" height="1024" rx="220" fill="#D9ECEE"/>
+<text x="512" y="380" text-anchor="middle" font-size="310" font-weight="800" fill="#1F2A28" font-family="Fraunces, Georgia, 'Times New Roman', serif" letter-spacing="-3">nom</text>
+<g transform="translate(512, 512) scale(2.8) translate(-648, -424)">
+    <path d="M648 418 C648 406 661 399 670 406 C677 412 678 424 648 449 C618 424 619 412 626 406 C635 399 648 406 648 418Z" fill="#C94B4B"/>
+</g>
+<text x="512" y="790" text-anchor="middle" font-size="310" font-weight="800" fill="#1F2A28" font-family="Fraunces, Georgia, 'Times New Roman', serif" letter-spacing="-3">nom</text>
+</svg>

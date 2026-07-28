@@ -7,9 +7,15 @@
   "theme_color": "#d9ecee",
   "icons": [
     {
-      "src": "assets/nomnom-icon.svg",
+      "src": "assets/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
