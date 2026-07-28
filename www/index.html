@@ -17,7 +17,7 @@
       <section class="screen active" id="welcome">
         <div class="welcome-art" aria-hidden="true"><div class="welcome-logo">nom<span>♥</span>nom</div><div class="hero-recipe-card hero-card-curry"><div class="hero-card-photo"></div><small>35 MIN · FOR TWO</small><strong>Green<br>curry</strong></div><div class="hero-recipe-card hero-card-pasta"><div class="hero-card-photo"></div><small>25 MIN · FOR TWO</small><strong>Halloumi<br>tacos</strong></div><div class="hero-recipe-card hero-card-noodles"><div class="hero-card-photo"></div><small>20 MIN · FOR TWO</small><strong>Chili<br>noodles</strong></div><div class="hero-recipe-card hero-card-rice"><div class="hero-card-photo"></div><small>30 MIN · FOR TWO</small><strong>Sesame<br>rice bowl</strong></div></div>
         <div class="welcome-copy"><p class="eyebrow">DINNER, DECIDED</p><h1>Less “what<br>should we eat?”</h1><p>Find a recipe you’ll both love — one swipe at a time.</p></div>
-        <button class="primary wide" data-go="connect">Find dinner together <b>→</b></button>
+        <button class="primary wide" id="start-new-session-home">Find dinner together <b>→</b></button>
         <button class="text-button" id="resume-session" hidden>Continue your dinner session</button>
         <button class="text-button" id="open-saved">Saved dinners</button>
       </section>
@@ -29,6 +29,7 @@
         <p class="subcopy">Start a dinner session and invite them in. You can both swipe whenever you’re ready.</p>
         <div class="session-card"><div class="avatar-stack"><span>•</span><span class="empty">+</span></div><div><strong>Your dinner session</strong><small>Invite someone to start choosing</small></div></div>
         <button class="primary wide" id="invite">Create invite link <b>↗</b></button>
+        <button class="text-button" id="open-join">Join with a code</button>
       </section>
 
       <section class="screen" id="invite-screen">
@@ -41,12 +42,23 @@
         <button class="secondary wide" id="continue-to-preferences">Continue</button>
       </section>
 
+      <section class="screen" id="join-screen">
+        <button class="back" data-go="connect">←</button>
+        <div class="top-space"></div>
+        <p class="eyebrow">JOIN A DINNER SESSION</p><h2>Enter the code<br>from your person.</h2>
+        <p class="subcopy">Ask them for the NomNom code shown after they create a dinner session.</p>
+        <label class="invite-label" for="join-code">DINNER CODE</label>
+        <input class="join-code-input" id="join-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="NOM-ABC123" maxlength="10" />
+        <button class="primary wide bottom-button" id="join-code-button">Join dinner session <b>→</b></button>
+      </section>
+
       <section class="screen" id="filters">
         <button class="back" data-go="connect">←</button>
         <div class="top-space small"></div>
         <p class="eyebrow">MAKE IT YOURS</p><h2>What sounds good<br>tonight?</h2>
         <p class="subcopy">These are gentle preferences, not hard rules.</p>
         <div class="filter-group"><p>Time to cook</p><div class="chips" data-filter="time"><button class="chip selected">Any time</button><button class="chip">Under 30 min</button><button class="chip">30–45 min</button></div></div>
+        <div class="partner-mood-note" id="partner-mood-note" hidden><span>♥</span><div><strong>Your partner’s pick</strong><small>They’re in the mood for <b id="partner-mood-value"></b>.</small></div></div>
         <div class="filter-group"><p>Your mood</p><div class="chips" data-filter="dish"><button class="chip selected">Anything</button><button class="chip">Pasta</button><button class="chip">Noodles</button><button class="chip">Rice dishes</button><button class="chip">Curry</button><button class="chip">Tacos</button></div></div>
         <div class="filter-group"><p>Good to know</p><div class="chips" data-filter="diet"><button class="chip selected">Vegetarian</button><button class="chip">Gluten warning</button><button class="chip">Lactose warning</button><button class="chip">Nut warning</button></div></div>
         <div class="filter-group"><p>Already at home <span>optional</span></p><button class="ingredient-input" id="ingredients">+ Add ingredients</button></div>
@@ -102,7 +114,7 @@
         <p class="subcopy">This dinner session is complete. Your choice is saved for both of you.</p>
         <button class="primary wide" id="complete-view-recipe">View recipe <b>→</b></button>
         <button class="text-button" id="complete-saved">Saved dinners</button>
-        <button class="secondary wide" data-go="welcome">Back home</button>
+        <button class="secondary wide" id="start-new-session">Start a new dinner session</button>
       </section>
     </main>
     <div class="ingredient-sheet" id="ingredient-sheet" aria-hidden="true"><div class="sheet-panel"><div class="sheet-handle"></div><div class="sheet-heading"><div><p class="eyebrow">IN YOUR KITCHEN</p><h3>Pick what you have.</h3></div><button id="close-ingredients">×</button></div><p>We’ll gently prioritise recipes that use these ingredients.</p><div class="ingredient-options" id="ingredient-options"></div><button class="primary wide" id="save-ingredients">Save ingredients</button></div></div>

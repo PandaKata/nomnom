@@ -26,7 +26,7 @@ const seeds = seedDefinitions.map(([name,dish,minutes,emoji], index) => ({
 const state = {
   apiCatalog: null, sessionCatalog: seeds, deck: [], cursor: 0, current: null,
   matches: [], viewed: new Set(), transitioning: false, selectedIngredients: [], inviteCode: localStorage.getItem('nomnom-invite-code'),
-  sessionId: localStorage.getItem('nomnom-session-id'), subscription: null, saved: [], completedRecipe: null, detailOrigin: 'swipe'
+  sessionId: localStorage.getItem('nomnom-session-id'), subscription: null, saved: [], completedRecipe: null, partnerMood: null, detailOrigin: 'swipe'
 };
 
 function key(recipe) { return recipe.id; }
@@ -40,15 +40,23 @@ function inviteUrl(code) {
 }
 function setSession(session) {
   state.sessionId = session.id; state.inviteCode = session.invite_code;
+  if (session.status === 'active') state.completedRecipe = null;
   localStorage.setItem('nomnom-session-id', session.id); localStorage.setItem('nomnom-invite-code', session.invite_code);
   if (session.status === 'completed' && session.selected_recipe) state.completedRecipe = session.selected_recipe;
-  subscribeToSession(); hydrateLiveSession();
+  subscribeToSession(); hydrateLiveSession(); loadSessionMoods();
 }
 function showCompleted(session) {
   state.completedRecipe = session.selected_recipe || session.recipe || state.completedRecipe;
   if (!state.completedRecipe) return;
   $('#complete-name').textContent = state.completedRecipe.name.toLowerCase();
   show('complete');
+}
+function beginNewSession() {
+  if (state.subscription) window.nomnomDb.removeChannel(state.subscription);
+  state.subscription = null; state.sessionId = null; state.inviteCode = null; state.completedRecipe = null;
+  state.matches = []; state.deck = []; state.cursor = 0; state.current = null; state.viewed = new Set(); state.transitioning = false;
+  localStorage.removeItem('nomnom-session-id'); localStorage.removeItem('nomnom-invite-code');
+  $('#resume-session').hidden = true; updateMatchCount(); go('connect');
 }
 async function createLiveSession() {
   await ensureNomnomUser(); const code = sessionCode();
@@ -71,6 +79,7 @@ function subscribeToSession() {
   state.subscription = window.nomnomDb.channel(`nomnom-session-${state.sessionId}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'matches', filter: `session_id=eq.${state.sessionId}` }, payload => addLiveMatch(payload.new))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'saved_dinners', filter: `session_id=eq.${state.sessionId}` }, () => { if ($('#saved').classList.contains('active')) loadSavedDinners(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'session_members', filter: `session_id=eq.${state.sessionId}` }, () => loadSessionMoods())
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sessions', filter: `id=eq.${state.sessionId}` }, payload => { if (payload.new.status === 'completed') showCompleted(payload.new); })
     .subscribe();
 }
@@ -87,6 +96,7 @@ function show(id) {
 }
 function go(id) {
   show(id);
+  if (id === 'filters') loadSessionMoods();
   if (id === 'swipe') renderSwipe();
   if (id === 'results') renderResults();
   if (id === 'saved') renderSaved();
@@ -151,18 +161,41 @@ function selectedChoice(filter) {
   const active = $(`[data-filter="${filter}"] .selected`)?.textContent;
   return active && active !== 'Anything' ? active : null;
 }
+function renderPartnerMood() {
+  const note = $('#partner-mood-note'); note.hidden = !state.partnerMood;
+  if (state.partnerMood) $('#partner-mood-value').textContent = state.partnerMood.toLowerCase();
+}
+async function loadSessionMoods() {
+  if (!state.sessionId || !window.nomnomDb) { state.partnerMood = null; renderPartnerMood(); return; }
+  const { data: { user } } = await window.nomnomDb.auth.getUser();
+  if (!user) return;
+  const { data, error } = await window.nomnomDb.from('session_members').select('user_id,mood').eq('session_id', state.sessionId);
+  if (error) { console.error(error); return; }
+  state.partnerMood = data.find(member => member.user_id !== user.id)?.mood || null;
+  renderPartnerMood();
+}
+async function saveOwnMood() {
+  const mood = selectedChoice('dish');
+  const { error } = await window.nomnomDb.rpc('set_session_mood', { target_session: state.sessionId, target_mood: mood });
+  if (error) { console.error(error); showToast('Your mood could not be saved'); return; }
+  await loadSessionMoods();
+}
 function selectedTime() {
   const choice = $(`[data-filter="time"] .selected`)?.textContent;
   return choice === 'Under 30 min' ? 29 : choice === '30–45 min' ? 45 : Infinity;
 }
 function updateMatchCount() { $('#match-count').textContent = `${state.matches.length} of 3 matches`; }
-function startSession() {
+async function startSession() {
   if (!state.sessionId) { showToast('Create or join a dinner session first'); go('connect'); return; }
   if (state.completedRecipe) { showCompleted({ selected_recipe: state.completedRecipe }); return; }
+  await saveOwnMood();
   const ownMood = selectedChoice('dish');
-  const moods = new Set([ownMood].filter(Boolean));
+  const moods = new Set([ownMood, state.partnerMood].filter(Boolean));
   state.sessionCatalog = state.apiCatalog || seeds;
-  state.deck = state.sessionCatalog.filter(recipe => recipe.minutes <= selectedTime() && (!moods.size || recipe.dish === 'Anything' || moods.has(recipe.dish)));
+  state.deck = state.sessionCatalog
+    .filter(recipe => recipe.minutes <= selectedTime())
+    .slice()
+    .sort((a, b) => Number(moods.has(b.dish)) - Number(moods.has(a.dish)));
   state.cursor = 0; state.current = null; state.matches = []; state.viewed = new Set(); state.transitioning = false;
   updateMatchCount(); go('swipe');
 }
@@ -275,11 +308,20 @@ function openIngredients() {
 }
 
 $$('[data-go]').forEach(button => button.addEventListener('click', () => go(button.dataset.go)));
-$$('.chip').forEach(chip => chip.addEventListener('click', () => { const group = chip.parentElement; if (group.dataset.filter === 'time' || group.dataset.filter === 'dish') { group.querySelectorAll('.chip').forEach(item => item.classList.remove('selected')); chip.classList.add('selected'); } else chip.classList.toggle('selected'); }));
+$$('.chip').forEach(chip => chip.addEventListener('click', () => { const group = chip.parentElement; if (group.dataset.filter === 'time' || group.dataset.filter === 'dish') { group.querySelectorAll('.chip').forEach(item => item.classList.remove('selected')); chip.classList.add('selected'); if (group.dataset.filter === 'dish' && state.sessionId) saveOwnMood(); } else chip.classList.toggle('selected'); }));
 $('#invite').addEventListener('click', async () => {
   try { const session = await createLiveSession(); $('#invite-code').textContent = session.invite_code; go('invite-screen'); }
   catch (error) { console.error(error); showToast('We could not create your dinner session'); }
 });
+$('#open-join').addEventListener('click', () => { $('#join-code').value = ''; go('join-screen'); $('#join-code').focus(); });
+async function joinFromCode() {
+  const code = $('#join-code').value.trim().toUpperCase();
+  if (!/^NOM-[A-Z0-9]{6}$/.test(code)) { showToast('Enter a valid dinner code'); return; }
+  try { const session = await joinLiveSession(code); showToast('You joined the dinner session'); session.status === 'completed' ? showCompleted(session) : go('filters'); }
+  catch (error) { console.error(error); showToast('This dinner code is invalid or expired'); }
+}
+$('#join-code-button').addEventListener('click', joinFromCode);
+$('#join-code').addEventListener('keydown', event => { if (event.key === 'Enter') joinFromCode(); });
 $('#continue-to-preferences').addEventListener('click', () => go('filters'));
 $('#copy-invite').addEventListener('click', () => { const code = state.inviteCode || $('#invite-code').textContent; navigator.clipboard?.writeText(inviteUrl(code)); showToast('Invite link copied'); });
 $('#share-session').addEventListener('click', () => {
@@ -318,6 +360,8 @@ $('#open-saved').addEventListener('click', () => go('saved'));
 $('#resume-session').addEventListener('click', () => go('filters'));
 $('#complete-view-recipe').addEventListener('click', () => renderDetails(state.completedRecipe));
 $('#complete-saved').addEventListener('click', () => go('saved'));
+$('#start-new-session').addEventListener('click', beginNewSession);
+$('#start-new-session-home').addEventListener('click', beginNewSession);
 $('#saved-list').addEventListener('click', event => {
   if (Date.now() < savedSwipeUntil) return;
   const deleteButton = event.target.closest('[data-delete-saved]'); if (deleteButton) { deleteSaved(Number(deleteButton.dataset.deleteSaved)); return; }

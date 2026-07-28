@@ -17,6 +17,7 @@ create table if not exists public.sessions (
 create table if not exists public.session_members (
   session_id uuid not null references public.sessions(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
+  mood text check (mood in ('Pasta', 'Noodles', 'Rice dishes', 'Curry', 'Tacos')),
   joined_at timestamptz not null default now(),
   primary key (session_id, user_id)
 );
@@ -155,5 +156,15 @@ grant execute on function public.create_session(text) to authenticated;
 grant execute on function public.join_session(text) to authenticated;
 grant execute on function public.record_swipe(uuid, text, boolean, jsonb) to authenticated;
 grant execute on function public.complete_dinner(uuid, jsonb) to authenticated;
+
+create or replace function public.set_session_mood(target_session uuid, target_mood text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_session_member(target_session) then raise exception 'Not a session member'; end if;
+  if target_mood is not null and target_mood not in ('Pasta', 'Noodles', 'Rice dishes', 'Curry', 'Tacos') then raise exception 'Invalid mood'; end if;
+  update public.session_members set mood = target_mood where session_id = target_session and user_id = auth.uid();
+end;
+$$;
+grant execute on function public.set_session_mood(uuid, text) to authenticated;
 
 alter publication supabase_realtime add table public.sessions, public.session_members, public.matches, public.saved_dinners;
