@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NomNom — quick recipe import</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="manager-body">
+    <main class="manager-shell">
+      <a class="manager-back" href="index.html">← Back to NomNom</a>
+      <a class="manager-brand" href="index.html">nom<span>♥</span>nom</a>
+      <p class="eyebrow">QUICK RECIPE IMPORT</p><h1>Paste it.<br>We’ll sort it.</h1>
+      <p class="subcopy">Paste an Instagram link and its caption. NomNom turns the text into a recipe preview that you can publish to the shared dinner pool.</p>
+      <form id="quick-import-form" class="recipe-form">
+        <label>Importer code<input id="access-code" type="password" required autocomplete="current-password" /></label>
+        <label>Instagram post URL<input id="recipe-source-url" type="url" required placeholder="https://www.instagram.com/p/..." /></label>
+        <label>Caption or recipe text<textarea id="recipe-caption" rows="11" required placeholder="Paste the full Instagram caption here — including ingredients and steps."></textarea></label>
+        <button class="primary wide" type="submit">Create recipe preview <b>→</b></button>
+      </form>
+      <section class="recipe-preview" id="recipe-preview" hidden>
+        <p class="eyebrow">RECIPE PREVIEW</p>
+        <div class="link-preview" id="link-preview" hidden><img id="link-preview-image" alt="Recipe link preview" /><div><span id="link-preview-site"></span><strong id="link-preview-title"></strong><p id="link-preview-description"></p></div></div>
+        <input id="preview-image-url" type="hidden" />
+        <label>Recipe name<input id="preview-name" /></label>
+        <div class="form-grid"><label>Category<select id="preview-dish"><option>Pasta</option><option>Noodles</option><option>Rice dishes</option><option>Curry</option><option>Tacos</option><option selected>Anything</option></select></label><label>Cooking time (min)<input id="preview-minutes" type="number" min="1" max="300" /></label></div>
+        <label>Short description<textarea id="preview-description" rows="3"></textarea></label>
+        <label>Ingredients <span>one per line</span><textarea id="preview-ingredients" rows="7"></textarea></label>
+        <label>Method <span>one step per line</span><textarea id="preview-method" rows="7"></textarea></label>
+        <fieldset><legend>Allergy warnings</legend><label><input type="checkbox" value="may contain gluten" /> Gluten</label><label><input type="checkbox" value="may contain lactose" /> Lactose</label><label><input type="checkbox" value="may contain nuts" /> Nuts</label></fieldset>
+        <p class="preview-note" id="preview-note">We try to load the post’s link preview. If Instagram blocks it, NomNom uses a matching food image by category.</p>
+        <button class="primary wide" id="publish-recipe">Publish recipe <b>→</b></button><p class="form-status" id="form-status" aria-live="polite"></p>
+      </section>
+      <section class="my-recipes" id="my-recipes" hidden><p class="eyebrow">YOUR IMPORTS</p><h2>Your recipe pool.</h2><div id="my-recipe-list"></div></section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-client.js"></script><script src="recipe-manager.js"></script>
+  </body>
+</html>

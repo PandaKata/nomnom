@@ -1,6 +1,29 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 
+let language = localStorage.getItem('nomnom-language') || 'en';
+const copy = {
+  en: { welcomeEyebrow: 'DINNER, DECIDED', welcomeTitle: 'Less “what<br>should we eat?”', welcomeText: 'Find a recipe you’ll both love — one swipe at a time.', findDinner: 'Find dinner together <b>→</b>', saved: 'Saved dinners', connectEyebrow: 'COOKING FOR TWO', connectTitle: 'Bring your person<br>to the table.', connectText: 'Start a dinner session and invite them in. You can both swipe whenever you’re ready.', createInvite: 'Create invite link <b>↗</b>', joinCode: 'Join with a code', filterEyebrow: 'MAKE IT YOURS', filterTitle: 'What sounds good<br>tonight?', filterText: 'These are gentle preferences, not hard rules.', time: 'Time to cook', anyTime: 'Any time', under30: 'Under 30 min', mood: 'Your mood', goodToKnow: 'Good to know', atHome: 'Already at home <span>optional</span>', addIngredients: '+ Add ingredients', vegetarian: 'Vegetarian', gluten: 'Gluten warning', lactose: 'Lactose warning', nuts: 'Nut warning', startSwiping: 'Start swiping <b>→</b>', choose: 'Choose for tonight <b>♥</b>', savedEyebrow: 'SAVED DINNERS', savedTitle: 'Cook these<br>again.', savedText: 'Your choices are saved on this device.', importer: 'Import a recipe <b>→</b>', swipeHint: 'Swipe or tap a button', detailsIngredients: 'Ingredients', detailsMethod: 'Method', dinnerDecided: 'DINNER IS DECIDED', resultsTitle: 'Your three<br>shared picks.', resultsText: 'You both liked these. Pick one, then get cooking.', newRound: 'Start a new round', completeText: 'This dinner session is complete. Your choice is saved for both of you.', viewRecipe: 'View recipe <b>→</b>', newSession: 'Start a new dinner session', ofMatches: (count) => `${count} of 3 matches`, serves: 'serves 2', view: 'view recipe' },
+  de: { welcomeEyebrow: 'ABENDESSEN, GEREGELT', welcomeTitle: 'Weniger „was<br>essen wir heute?“', welcomeText: 'Findet ein Rezept, das ihr beide liebt – ein Swipe nach dem anderen.', findDinner: 'Zusammen essen finden <b>→</b>', saved: 'Gespeicherte Gerichte', connectEyebrow: 'ZU ZWEIT KOCHEN', connectTitle: 'Hol deine Person<br>an den Tisch.', connectText: 'Starte eine Dinner-Session und lade jemanden ein. Ihr könnt beide swipen, sobald ihr bereit seid.', createInvite: 'Einladungslink erstellen <b>↗</b>', joinCode: 'Mit Code beitreten', filterEyebrow: 'GANZ NACH EUCH', filterTitle: 'Worauf habt ihr<br>heute Lust?', filterText: 'Das sind sanfte Vorlieben, keine festen Regeln.', time: 'Kochzeit', anyTime: 'Egal', under30: 'Unter 30 Min.', mood: 'Deine Stimmung', goodToKnow: 'Gut zu wissen', atHome: 'Schon zu Hause <span>optional</span>', addIngredients: '+ Zutaten hinzufügen', vegetarian: 'Vegetarisch', gluten: 'Gluten-Hinweis', lactose: 'Laktose-Hinweis', nuts: 'Nuss-Hinweis', startSwiping: 'Swipen starten <b>→</b>', choose: 'Für heute auswählen <b>♥</b>', savedEyebrow: 'GESPEICHERTE GERICHTE', savedTitle: 'Diese Gerichte<br>noch mal kochen.', savedText: 'Deine Auswahl ist auf diesem Gerät gespeichert.', importer: 'Rezept importieren <b>→</b>', swipeHint: 'Wische oder tippe eine Taste', detailsIngredients: 'Zutaten', detailsMethod: 'Zubereitung', dinnerDecided: 'ABENDESSEN STEHT', resultsTitle: 'Eure drei<br>gemeinsamen Favoriten.', resultsText: 'Ihr mögt sie beide. Entscheidet euch und legt los.', newRound: 'Neue Runde starten', completeText: 'Diese Dinner-Session ist abgeschlossen. Eure Auswahl ist für euch beide gespeichert.', viewRecipe: 'Rezept ansehen <b>→</b>', newSession: 'Neue Dinner-Session starten', ofMatches: (count) => `${count} von 3 Matches`, serves: 'für 2 Personen', view: 'Rezept ansehen' }
+};
+function t(key, ...args) { const value = copy[language][key] ?? copy.en[key] ?? key; return typeof value === 'function' ? value(...args) : value; }
+function setCopy(selector, key) { const element = $(selector); if (element) element.innerHTML = t(key); }
+function applyLanguage() {
+  document.documentElement.lang = language;
+  $('#language-toggle').textContent = language === 'en' ? 'DE' : 'EN';
+  const staticCopy = [['#welcome .eyebrow','welcomeEyebrow'],['#welcome h1','welcomeTitle'],['#welcome .welcome-copy>p:not(.eyebrow)','welcomeText'],['#start-new-session-home','findDinner'],['#open-saved','saved'],['#connect .eyebrow','connectEyebrow'],['#connect h2','connectTitle'],['#connect .subcopy','connectText'],['#invite','createInvite'],['#open-join','joinCode'],['#filters .eyebrow','filterEyebrow'],['#filters h2','filterTitle'],['#filters .subcopy','filterText'],['[data-filter="time"]','time'],['#ingredients','addIngredients'],['#start-swiping','startSwiping'],['#choose-recipe','choose'],['#saved .eyebrow','savedEyebrow'],['#saved h2','savedTitle'],['#saved .subcopy','savedText'],['.importer-link','importer'],['.gesture-hint','swipeHint'],['.detail-content h3:first-of-type','detailsIngredients'],['.detail-content h3:last-of-type','detailsMethod'],['#complete .eyebrow','dinnerDecided'],['#complete .subcopy','completeText'],['#complete-view-recipe','viewRecipe'],['#start-new-session','newSession']];
+  staticCopy.forEach(([selector, key]) => { if (selector === '[data-filter="time"]') return; setCopy(selector, key); });
+  const timeGroup = $('[data-filter="time"]'); if (timeGroup) ['anyTime','under30','30to45'].forEach((key, i) => { if (timeGroup.children[i]) timeGroup.children[i].textContent = i === 2 ? '30–45 min' : t(key); });
+  const dishGroup = $('[data-filter="dish"]'); if (dishGroup) ['Anything','Pasta','Noodles','Rice dishes','Curry','Tacos'].forEach((value, i) => { if (dishGroup.children[i]) dishGroup.children[i].textContent = language === 'de' ? ({ Anything: 'Alles', Pasta: 'Pasta', Noodles: 'Nudeln', 'Rice dishes': 'Reisgerichte', Curry: 'Curry', Tacos: 'Tacos' })[value] : value; });
+  const filterGroups = $$('#filters .filter-group');
+  if (filterGroups[0]) filterGroups[0].querySelector('p').textContent = t('time');
+  if (filterGroups[1]) filterGroups[1].querySelector('p').textContent = t('mood');
+  if (filterGroups[2]) filterGroups[2].querySelector('p').textContent = t('goodToKnow');
+  if (filterGroups[3]) filterGroups[3].querySelector('p').innerHTML = t('atHome');
+  const dietGroup = $('[data-filter="diet"]'); if (dietGroup) ['vegetarian','gluten','lactose','nuts'].forEach((key, i) => { if (dietGroup.children[i]) dietGroup.children[i].textContent = t(key); });
+  updateMatchCount(); if ($('#results').classList.contains('active')) renderResults(); if ($('#saved').classList.contains('active')) renderSaved();
+}
+
 const localImages = {
   Pasta: 'assets/pasta.jpg', Noodles: 'assets/noodles.jpg', 'Rice dishes': 'assets/rice.jpg',
   Curry: 'assets/curry.jpg', Tacos: 'assets/tacos.jpg', Anything: 'assets/pasta.jpg'
@@ -24,7 +47,7 @@ const seeds = seedDefinitions.map(([name,dish,minutes,emoji], index) => ({
 }));
 
 const state = {
-  apiCatalog: null, sessionCatalog: seeds, deck: [], cursor: 0, current: null,
+  apiCatalog: null, manualCatalog: [], sessionCatalog: seeds, deck: [], cursor: 0, current: null,
   matches: [], viewed: new Set(), transitioning: false, selectedIngredients: [], inviteCode: localStorage.getItem('nomnom-invite-code'),
   sessionId: localStorage.getItem('nomnom-session-id'), subscription: null, saved: [], completedRecipe: null, partnerMood: null, detailOrigin: 'swipe'
 };
@@ -135,6 +158,21 @@ async function loadRecipeApi() {
     if (unique.length) state.apiCatalog = unique.slice(0, 80).map(apiRecipe);
   } catch (error) { console.warn('Using local recipes.', error); }
 }
+function manualRecipe(recipe) {
+  return {
+    id: `manual-${recipe.id}`, name: recipe.name, dish: recipe.dish, minutes: recipe.minutes, time: `${recipe.minutes} min`, emoji: '🍽️',
+    image: recipe.image_url || localImages[recipe.dish] || localImages.Anything, type: 'VEGETARIAN', description: recipe.description, ingredients: recipe.ingredients || [], method: recipe.method || [],
+    warnings: recipe.warnings || [], detailsLoaded: true, sourceUrl: recipe.source_url
+  };
+}
+async function loadManualRecipes() {
+  try {
+    await ensureNomnomUser();
+    const { data, error } = await window.nomnomDb.from('manual_recipes').select('*').eq('is_published', true).order('created_at', { ascending: false });
+    if (error) throw error;
+    state.manualCatalog = data.map(manualRecipe);
+  } catch (error) { console.warn('Could not load manual recipes.', error); }
+}
 async function hydrate(recipe) {
   if (!recipe.apiId || recipe.detailsLoaded || recipe.detailsRequested) return;
   recipe.detailsRequested = true;
@@ -158,8 +196,9 @@ async function hydrate(recipe) {
 }
 
 function selectedChoice(filter) {
-  const active = $(`[data-filter="${filter}"] .selected`)?.textContent;
-  return active && active !== 'Anything' ? active : null;
+  const active = $(`[data-filter="${filter}"] .selected`);
+  const value = active?.dataset.value || active?.textContent;
+  return value && value !== 'Anything' && value !== 'any' ? value : null;
 }
 function renderPartnerMood() {
   const note = $('#partner-mood-note'); note.hidden = !state.partnerMood;
@@ -181,17 +220,17 @@ async function saveOwnMood() {
   await loadSessionMoods();
 }
 function selectedTime() {
-  const choice = $(`[data-filter="time"] .selected`)?.textContent;
-  return choice === 'Under 30 min' ? 29 : choice === '30–45 min' ? 45 : Infinity;
+  const choice = $(`[data-filter="time"] .selected`)?.dataset.value;
+  return choice === 'under30' ? 29 : choice === '30to45' ? 45 : Infinity;
 }
-function updateMatchCount() { $('#match-count').textContent = `${state.matches.length} of 3 matches`; }
+function updateMatchCount() { $('#match-count').textContent = t('ofMatches', state.matches.length); }
 async function startSession() {
   if (!state.sessionId) { showToast('Create or join a dinner session first'); go('connect'); return; }
   if (state.completedRecipe) { showCompleted({ selected_recipe: state.completedRecipe }); return; }
   await saveOwnMood();
   const ownMood = selectedChoice('dish');
   const moods = new Set([ownMood, state.partnerMood].filter(Boolean));
-  state.sessionCatalog = state.apiCatalog || seeds;
+  state.sessionCatalog = [...state.manualCatalog, ...(state.apiCatalog || seeds)];
   state.deck = state.sessionCatalog
     .filter(recipe => recipe.minutes <= selectedTime())
     .slice()
@@ -249,12 +288,12 @@ function renderMatchScreen() {
   }
 }
 function renderMatchCards(recipes) {
-  $('#match-list').innerHTML = recipes.map((recipe, index) => `<button data-result="${index}"><span>${recipe.emoji}</span><div>${recipe.name}<small>${recipe.time} · serves 2 · view recipe</small></div></button>`).join('');
+  $('#match-list').innerHTML = recipes.map((recipe, index) => `<button data-result="${index}"><span>${recipe.emoji}</span><div>${recipe.name}<small>${recipe.time} · ${t('serves')} · ${t('view')}</small></div></button>`).join('');
 }
 function renderResults() {
-  $('.results-top .eyebrow').textContent = 'DINNER IS DECIDED'; $('.results-top h2').innerHTML = 'Your three<br>shared picks.';
-  $('.results-top .subcopy').textContent = 'You both liked these. Pick one, then get cooking.'; renderMatchCards(state.matches);
-  $('#broaden-pool').hidden = true; $('#results-action').textContent = 'Start a new round'; $('#results-action').dataset.go = 'filters';
+  $('.results-top .eyebrow').textContent = t('dinnerDecided'); $('.results-top h2').innerHTML = t('resultsTitle');
+  $('.results-top .subcopy').textContent = t('resultsText'); renderMatchCards(state.matches);
+  $('#broaden-pool').hidden = true; $('#results-action').textContent = t('newRound'); $('#results-action').dataset.go = 'filters';
 }
 function broadenSession() {
   const unseen = state.sessionCatalog.filter(recipe => !state.viewed.has(key(recipe)) && !state.matches.some(match => key(match) === key(recipe)));
@@ -362,6 +401,7 @@ $('#complete-view-recipe').addEventListener('click', () => renderDetails(state.c
 $('#complete-saved').addEventListener('click', () => go('saved'));
 $('#start-new-session').addEventListener('click', beginNewSession);
 $('#start-new-session-home').addEventListener('click', beginNewSession);
+$('#language-toggle').addEventListener('click', () => { language = language === 'en' ? 'de' : 'en'; localStorage.setItem('nomnom-language', language); applyLanguage(); });
 $('#saved-list').addEventListener('click', event => {
   if (Date.now() < savedSwipeUntil) return;
   const deleteButton = event.target.closest('[data-delete-saved]'); if (deleteButton) { deleteSaved(Number(deleteButton.dataset.deleteSaved)); return; }
@@ -379,6 +419,8 @@ $('#saved-list').addEventListener('pointermove', event => { if (!savedPointer) r
 $('#saved-list').addEventListener('pointerup', event => { if (!savedPointer) return; const delta = event.clientX - savedPointer.x; const row = savedPointer.recipe.closest('.saved-row'); savedPointer.recipe.style.transform = ''; row.classList.toggle('revealed', delta < -45); if (Math.abs(delta) > 5) savedSwipeUntil = Date.now() + 300; savedPointer = null; });
 
 loadRecipeApi();
+loadManualRecipes();
+applyLanguage();
 
 const joinCode = new URLSearchParams(location.search).get('join');
 if (joinCode) {
